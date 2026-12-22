@@ -1,0 +1,27 @@
+name: Build macOS app
+
+on:
+  push:
+    branches: [macos-swift]
+  workflow_dispatch:
+
+jobs:
+  app:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build .app
+        run: bash macos/scripts/build.sh
+      - name: Start the app (must keep running)
+        run: |
+          "macos/dist/SA-MP Launcher.app/Contents/MacOS/SAMPLauncher" &
+          pid=$!
+          sleep 10
+          kill -0 $pid
+          kill $pid
+      - name: Zip
+        run: ditto -c -k --keepParent "macos/dist/SA-MP Launcher.app" SA-MP-Launcher-macOS.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SA-MP-Launcher-macOS
+          path: SA-MP-Launcher-macOS.zip
