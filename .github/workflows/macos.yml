@@ -19,9 +19,14 @@ jobs:
           sleep 10
           kill -0 $pid
           kill $pid
-      - name: Zip
-        run: ditto -c -k --keepParent "macos/dist/SA-MP Launcher.app" SA-MP-Launcher-macOS.zip
+      - name: DMG
+        run: |
+          mkdir dmg
+          cp -R "macos/dist/SA-MP Launcher.app" dmg/
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname "SA-MP Launcher" -srcfolder dmg -ov -format UDZO SA-MP-Launcher-1.5-macOS.dmg
+          hdiutil verify SA-MP-Launcher-1.5-macOS.dmg
       - uses: actions/upload-artifact@v4
         with:
-          name: SA-MP-Launcher-macOS
-          path: SA-MP-Launcher-macOS.zip
+          name: SA-MP-Launcher-macOS-dmg
+          path: SA-MP-Launcher-1.5-macOS.dmg
